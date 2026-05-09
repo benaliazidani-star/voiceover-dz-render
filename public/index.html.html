@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceOver Studio DZ - Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink: #ec4899;
+            --indigo: #6366f1;
+            --emerald: #10b981;
+            --bg: #030712;
+            --panel: rgba(15, 23, 42, 0.6);
+            --border: rgba(255, 255, 255, 0.08);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+        body {
+            background-color: var(--bg);
+            color: #f8fafc;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.08), transparent 25%);
+            background-attachment: fixed;
+        }
+
+        .panel-card {
+            background: var(--panel);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 30px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        .icon-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .select-wrapper { position: relative; width: 100%; margin-bottom: 15px; }
+        .select-wrapper select {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #e2e8f0;
+            appearance: none;
+            outline: none;
+            cursor: pointer;
+        }
+
+        textarea {
+            width: 100%;
+            height: 160px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 20px;
+            color: white;
+            font-size: 16px;
+            resize: none;
+            outline: none;
+            line-height: 1.8;
+        }
+
+        .generate-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--pink), var(--indigo));
+            color: white;
+            border: none;
+            padding: 20px;
+            border-radius: 20px;
+            font-size: 18px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 25px -5px rgba(236, 72, 153, 0.4);
+        }
+
+        .generate-btn:disabled { opacity: 0.6; cursor: not-allowed; filter: grayscale(50%); }
+
+        .result-container { display: none; margin-top: 20px; }
+        .variation-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .download-btn {
+            background: rgba(99, 102, 241, 0.2); color: #818cf8; text-decoration: none; padding: 6px 14px;
+            border-radius: 10px; font-size: 12px; font-weight: bold; border: 1px solid rgba(99, 102, 241, 0.3);
+            display: inline-block;
+        }
+        
+        audio { width: 100%; height: 40px; margin-top: 10px; }
+        .log { font-size: 13px; color: var(--emerald); text-align: center; font-weight: 700; margin: 15px 0;}
+    </style>
+</head>
+<body>
+
+    <div class="w-full max-w-6xl mx-auto p-4 md:p-8 pt-10">
+        <div class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-black mb-3 tracking-tight">
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-indigo-500">VoiceOver</span> Studio DZ
+            </h1>
+            <p class="text-slate-400 text-sm md:text-base font-semibold">إنتاج فويس أوفر إعلاني بلهجة جزائرية (نظام آمن 100%)</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-4 space-y-6">
+                <div class="panel-card">
+                    <div class="section-title">
+                        <div class="icon-box bg-pink-500/20 text-pink-400">🎙️</div>
+                        إعدادات الصوت
+                    </div>
+                    
+                    <label class="block text-[10px] font-bold text-slate-400 mb-1 uppercase">اختيار المعلقة (15 صوتاً):</label>
+                    <div class="select-wrapper"><select id="voiceSelect"></select></div>
+
+                    <label class="block text-[10px] font-bold text-slate-400 mb-1 uppercase">النبرة (15 خياراً):</label>
+                    <div class="select-wrapper"><select id="moodSelect"></select></div>
+
+                    <label class="block text-[10px] font-bold text-emerald-400 mb-1 uppercase">خاصية التنفس:</label>
+                    <div class="select-wrapper"><select id="breathSelect"></select></div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-8 flex flex-col gap-8">
+                <div class="panel-card">
+                    <div class="section-title">
+                        <div class="icon-box bg-indigo-500/20 text-indigo-400">📝</div>
+                        نص السكريبت
+                    </div>
+                    <textarea id="textInput">يا لبنات، شكون فيكم تعاني من ليطاش في وجهها؟ جبتلكم الحل السحري لي هنيت بيه روحي! سيروم طبيعي مية بالمية من ماركة Voorra، ديريه غير في الليل وتشوفو النتيجة بعينيكم. أزربو دومونديو راهي الكمية محدودة!</textarea>
+                </div>
+
+                <div class="panel-card">
+                    <div class="section-title">
+                        <div class="icon-box bg-emerald-500/20 text-emerald-400">🎬</div>
+                        الإنتاج
+                    </div>
+                    <button class="generate-btn" id="generateBtn" onclick="generateSpeech()">
+                        <span id="btnIcon">✨</span>
+                        <span id="btnText">توليد 5 نسخ إعلانية الآن</span>
+                    </button>
+                    <div id="logText" class="log">النظام الآمن جاهز للعمل.</div>
+                    <div class="result-container" id="resultContainer">
+                        <div id="audioResultsList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // 🔒 النسخة الآمنة: لا يتم تضمين المفتاح في الكود أبداً. السيرفر المخفي هو من يتصل.
+    
+    const voices = [
+        { id: 'Kore', name: 'لينا 🎙️ (فويس أوفر احترافي)', instruction: 'Professional ALGERIAN FEMALE voice.' },
+        { id: 'Aoede', name: 'مريم 💄 (رقيق وناعم)', instruction: 'Soft, gentle ALGERIAN FEMALE voice.' },
+        { id: 'Puck', name: 'سارة 📱 (عفوي وتيك توك)', instruction: 'Energetic young ALGERIAN FEMALE influencer.' },
+        { id: 'Callirrhoe', name: 'ياسمين ☕ (دافئ وعميق)', instruction: 'Warm, rich ALGERIAN FEMALE storytelling voice.' },
+        { id: 'Laomedeia', name: 'لميس 💎 (فخم وأنيق)', instruction: 'Elegant, high-class ALGERIAN FEMALE tone.' },
+        { id: 'Autonoe', name: 'أسماء 🤱 (أم حنونة)', instruction: 'Caring, maternal ALGERIAN FEMALE tone.' },
+        { id: 'Despina', name: 'نسرين 🚀 (سريع وحماسي)', instruction: 'Fast, enthusiastic ALGERIAN FEMALE.' },
+        { id: 'Pulcherrima', name: 'خديجة 🎓 (رزين ومثقف)', instruction: 'Mature, intellectual ALGERIAN FEMALE tone.' },
+        { id: 'Vindemiatrix', name: 'مايا 💃 (تريند وعصري)', instruction: 'Trendy, dramatic young ALGERIAN FEMALE.' },
+        { id: 'Charon', name: 'ريماس 🎧 (همس واسترخاء)', instruction: 'Soothing, whispery ALGERIAN FEMALE tone.' },
+        { id: 'Fenrir', name: 'إيناس 🌸 (طبيعي وبسيط)', instruction: 'Natural, simple ALGERIAN FEMALE voice.' },
+        { id: 'Leda', name: 'آمال 💼 (إداري وجاد)', instruction: 'Serious, corporate ALGERIAN FEMALE tone.' },
+        { id: 'Orus', name: 'ريمة ✨ (جذاب ومغري)', instruction: 'Sultry, attractive ALGERIAN FEMALE marketing voice.' },
+        { id: 'Zephyr', name: 'فاطمة 🏺 (تقليدي أصيل)', instruction: 'Traditional, authentic ALGERIAN FEMALE accent.' },
+        { id: 'Schedar', name: 'صوفيا 🌍 (لكنة بيضاء)', instruction: 'Neutral North African / White accent FEMALE.' }
+    ];
+
+    const moods = [
+        { id: 'dynamic', name: 'تسويق ديناميكي 📈', instruction: 'Raise energy for features, lower for solutions.' },
+        { id: 'happy', name: 'سعادة مفرطة 😊', instruction: 'Very joyful and upbeat.' },
+        { id: 'ugc', name: 'عفوي BFF 👯‍♀️', instruction: 'Like a TikTok secret to a friend.' },
+        { id: 'hard_sell', name: 'بيع مباشر حاد 🚨', instruction: 'Aggressive sales pitch.' },
+        { id: 'storytelling', name: 'قصصي مشوق 📖', instruction: 'Captivating rhythm with pauses.' },
+        { id: 'sad', name: 'حزين ومؤثر 🥺', instruction: 'Sad, trembling voice.' },
+        { id: 'luxury', name: 'فخامة ورقي 👑', instruction: 'Slow, expensive, exclusive tone.' },
+        { id: 'fomo', name: 'استعجال وFOMO ⏰', instruction: 'Fast pace, inducing urgency.' },
+        { id: 'suspense', name: 'غموض وتشويق 🫣', instruction: 'Build tension, lower voice.' },
+        { id: 'anxiety', name: 'قلق وتوتر 😰', instruction: 'Worried and breathless.' },
+        { id: 'sarcastic', name: 'سخرية ومرح 🙄', instruction: 'Mocking and joking tone.' },
+        { id: 'empathetic', name: 'تعاطف وحنان 🤝', instruction: 'Understanding pain points.' },
+        { id: 'grwm', name: 'تجهزي معي 💄', instruction: 'Chatty, relaxed get-ready-with-me tone.' },
+        { id: 'frustrated', name: 'منزعج ومستاء 😤', instruction: 'Complaining about a problem.' },
+        { id: 'cta', name: 'ختام قوي (CTA) 🎯', instruction: 'Clear, commanding call to action.' }
+    ];
+
+    const breaths = [
+        { id: 'light', name: 'أنفاس طبيعية خفيفة 💨', instruction: 'Subtle human inhales between sentences.' },
+        { id: 'heavy', name: 'أنفاس عميقة واقعية 😮‍💨', instruction: 'Audible breathing and sighs for extreme realism.' },
+        { id: 'none', name: 'بدون أنفاس (استوديو صافي) 🎙️', instruction: 'Clean studio sound without breathing.' }
+    ];
+
+    const takes = [
+        { id: 1, title: "Take 1: عفوي وتيك توك 📱", desc: "عفوية مطلقة كأنها سجلت بهاتفها.", style: "UGC style, human imperfections, very spontaneous." },
+        { id: 2, title: "Take 2: عاطفي ومؤثر ❤️", desc: "لمسة إنسانية لبناء الثقة.", style: "Deeply emotional, soft, genuine and empathetic." },
+        { id: 3, title: "Take 3: نظيف واحترافي 🎙️", desc: "أداء نقي للإعلانات.", style: "Focus on extreme clarity and professional delivery." },
+        { id: 4, title: "Take 4: طاقة وإقناع ⚡", desc: "حيوية تدفع العميل للضغط.", style: "High persuasive energy, punchy and dynamic." },
+        { id: 5, title: "Take 5: سريع ومستعجل 🚨", desc: "نسخة سريعة لضغط الشراء.", style: "High urgency, inducing fear of missing out." }
+    ];
+
+    const populate = (el, data) => data.forEach((item, i) => {
+        const opt = document.createElement('option'); opt.value = i; opt.textContent = item.name; el.appendChild(opt);
+    });
+    populate(document.getElementById('voiceSelect'), voices);
+    populate(document.getElementById('moodSelect'), moods);
+    populate(document.getElementById('breathSelect'), breaths);
+
+    function pcmToWav(pcmData, sampleRate) {
+        const buffer = new ArrayBuffer(44 + pcmData.length * 2);
+        const view = new DataView(buffer);
+        const writeString = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+        writeString(0, 'RIFF'); view.setUint32(4, 32 + pcmData.length * 2, true);
+        writeString(8, 'WAVE'); writeString(12, 'fmt '); view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true); view.setUint16(22, 1, true); view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+        writeString(36, 'data'); view.setUint32(40, pcmData.length * 2, true);
+        for (let i = 0; i < pcmData.length; i++) view.setInt16(44 + i * 2, pcmData[i], true);
+        return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    const fetchWithBackoff = async (url, options, maxRetries = 5) => {
+        const delays = [1000, 2000, 4000, 8000, 16000];
+        for (let i = 0; i < maxRetries; i++) {
+            try {
+                const response = await fetch(url, options);
+                
+                // نظام ذكي لاكتشاف الأخطاء وتوجيهك
+                if (response.status === 404) {
+                    throw new Error("❌ خطأ 404: السيرفر غير موجود. تأكد من أنك رفعت مجلد api إلى Vercel.");
+                }
+                if (response.status === 500) {
+                    throw new Error("❌ خطأ 500: السيرفر لا يملك المفتاح. تأكد من إعداد GEMINI_API_KEY في Vercel Environment Variables.");
+                }
+                
+                if (response.ok) return response;
+                
+                if (i === maxRetries - 1) throw new Error(`HTTP error! status: ${response.status}`);
+            } catch (error) {
+                if (error.message.includes('404') || error.message.includes('500') || error.message.includes('Failed to parse URL')) {
+                    throw error; // رمي الخطأ مباشرة إذا كان خللاً هيكلياً
+                }
+                if (i === maxRetries - 1) throw error;
+            }
+            await new Promise(resolve => setTimeout(resolve, delays[i]));
+        }
+    };
+
+    async function generateSpeech() {
+        const text = document.getElementById('textInput').value;
+        const btn = document.getElementById('generateBtn');
+        const list = document.getElementById('audioResultsList');
+        
+        if (!text) return;
+
+        btn.disabled = true;
+        document.getElementById('resultContainer').style.display = 'block';
+        list.innerHTML = '';
+        document.getElementById('logText').textContent = "جاري الاتصال بالسيرفر الآمن (/api/generate)...";
+
+        const vObj = voices[document.getElementById('voiceSelect').value];
+        const mObj = moods[document.getElementById('moodSelect').value];
+        const bObj = breaths[document.getElementById('breathSelect').value];
+
+        for (const t of takes) {
+            const varBox = document.createElement('div');
+            varBox.className = 'variation-box';
+            varBox.innerHTML = `<p class="text-sm text-indigo-300 animate-pulse">جاري تسجيل ${t.title}...</p>`;
+            list.appendChild(varBox);
+
+            const prompt = `ALGERIAN DARIJA. Pronounce 'Q' as 'G'. No Fusha. Voice: ${vObj.instruction}. Mood: ${mObj.instruction}. Breathing: ${bObj.instruction}. Style: ${t.style}. Text: "${text}"`;
+            
+            try {
+                // ✅ الاتصال الآمن بملف السيرفر الخاص بك
+                const response = await fetchWithBackoff('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: prompt, voiceId: vObj.id })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                     throw new Error(data.error);
+                }
+
+                const audioData = data.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+                
+                if (audioData) {
+                    const binaryString = atob(audioData);
+                    const pcmData = new Int16Array(binaryString.length / 2);
+                    for (let j = 0; j < pcmData.length; j++) pcmData[j] = (binaryString.charCodeAt(j * 2) & 0xFF) | (binaryString.charCodeAt(j * 2 + 1) << 8);
+                    
+                    const audioBlob = pcmToWav(pcmData, 24000);
+                    const url = URL.createObjectURL(audioBlob);
+                    
+                    varBox.innerHTML = `
+                        <div class="flex justify-between items-center">
+                            <div><span class="text-sm font-bold text-white">${t.title}</span></div>
+                            <a href="${url}" download="VO_DZ_Take${t.id}.wav" class="download-btn">تحميل</a>
+                        </div>
+                        <audio controls src="${url}"></audio>`;
+                } else {
+                    throw new Error("لا توجد بيانات صوتية مستلمة.");
+                }
+            } catch (e) {
+                // عرض رسالة الخطأ بدقة لتسهيل الحل
+                let userFriendlyError = "حدث خطأ. حاول مرة أخرى.";
+                if(e.message.includes('404')) userFriendlyError = "السيرفر مفقود! تأكد من رفع مجلد api.";
+                else if(e.message.includes('500')) userFriendlyError = "مفتاح API مفقود في Vercel.";
+                else if(e.message.includes('Failed to parse URL') || e.message.includes('fetch')) userFriendlyError = "الواجهة لا تجد مسار /api/generate. يجب رفع الموقع على Vercel وليس كملف محلي.";
+                
+                varBox.innerHTML = `<p class="text-red-400 text-sm font-bold">${userFriendlyError}</p><p class="text-slate-500 text-[10px] mt-1">${e.message}</p>`;
+                console.error(e);
+            }
+
+            // تأخير زمني لتفادي الضغط على السيرفر
+            await new Promise(resolve => setTimeout(resolve, 1500));
+        }
+        
+        document.getElementById('logText').textContent = "اكتمل الإنتاج!";
+        btn.disabled = false;
+    }
+</script>
+</body>
+</html>
