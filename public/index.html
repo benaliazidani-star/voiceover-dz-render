@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceOver Studio DZ - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink: #ec4899;
+            --indigo: #6366f1;
+            --emerald: #10b981;
+            --bg: #030712;
+            --panel: rgba(15, 23, 42, 0.6);
+            --border: rgba(255, 255, 255, 0.08);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+        body {
+            background-color: var(--bg);
+            color: #f8fafc;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.08), transparent 25%);
+            background-attachment: fixed;
+        }
+
+        /* Panels (الإطارات) */
+        .panel-card {
+            background: var(--panel);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 30px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .panel-card:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.6);
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+        .icon-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        /* Custom Dropdowns */
+        .select-wrapper { position: relative; width: 100%; margin-bottom: 20px; }
+        .select-wrapper select {
+            width: 100%;
+            padding: 16px 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #e2e8f0;
+            appearance: none;
+            outline: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .select-wrapper select:focus {
+            border-color: var(--pink);
+            background: rgba(0, 0, 0, 0.8);
+            box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.15);
+        }
+        .select-wrapper select option { background-color: #0f172a; color: white; padding: 10px; }
+        .select-wrapper::after {
+            content: "▼";
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 12px;
+            color: var(--pink);
+            pointer-events: none;
+        }
+
+        /* Textarea */
+        textarea {
+            width: 100%;
+            height: 160px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 20px;
+            color: white;
+            font-size: 16px;
+            resize: none;
+            outline: none;
+            line-height: 1.8;
+            transition: all 0.3s;
+        }
+        textarea:focus { border-color: var(--pink); box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.15); }
+
+        /* Action Button */
+        .generate-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--pink), var(--indigo));
+            color: white;
+            border: none;
+            padding: 20px;
+            border-radius: 20px;
+            font-size: 20px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 25px -5px rgba(236, 72, 153, 0.4);
+        }
+        .generate-btn:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 20px 40px -5px rgba(236, 72, 153, 0.5); }
+        .generate-btn:active:not(:disabled) { transform: translateY(0); }
+        .generate-btn:disabled { opacity: 0.6; cursor: not-allowed; filter: grayscale(50%); }
+
+        /* Results */
+        .result-container { display: none; margin-top: 20px; }
+        .variation-box {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+        .variation-box:hover { border-color: rgba(99, 102, 241, 0.3); background: rgba(99, 102, 241, 0.05); }
+        .variation-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .variation-title { font-size: 15px; font-weight: bold; color: white; display: flex; align-items: center; gap: 8px;}
+        .variation-desc { font-size: 12px; color: #94a3b8; display: block; margin-top: 4px; }
+        .download-btn {
+            background: rgba(99, 102, 241, 0.2); color: #818cf8; text-decoration: none; padding: 8px 16px;
+            border-radius: 12px; font-size: 13px; font-weight: bold; transition: 0.2s; border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+        .download-btn:hover { background: #6366f1; color: white; }
+        
+        audio { width: 100%; height: 45px; border-radius: 10px; outline: none; }
+        .log { font-size: 13px; color: var(--emerald); text-align: center; font-weight: 700; margin-top: 15px;}
+        .log.error { color: #ef4444; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body>
+
+    <div class="w-full max-w-6xl mx-auto p-4 md:p-8 pt-10">
+        
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-black mb-3 tracking-tight">
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-indigo-500">VoiceOver</span> Studio DZ
+            </h1>
+            <p class="text-slate-400 text-sm md:text-base font-semibold">مخارج حروف دقيقة، أنفاس طبيعية، و 10 أصوات نسائية احترافية</p>
+        </div>
+
+        <!-- Dashboard Grid Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- الإطار الأول: إعدادات الصوت (عمود جانبي) -->
+            <div class="lg:col-span-4 space-y-6">
+                <div class="panel-card">
+                    <div class="section-title">
+                        <div class="icon-box bg-pink-500/20 text-pink-400">👩‍💼</div>
+                        إعدادات المعلقة الصوتية
+                    </div>
+                    
+                    <label class="block text-xs font-bold text-slate-400 mb-2">الشخصية (10 أصوات نسائية):</label>
+                    <div class="select-wrapper">
+                        <select id="voiceSelect"></select>
+                    </div>
+
+                    <label class="block text-xs font-bold text-slate-400 mb-2 mt-4">النبرة التسويقية (15 خيار):</label>
+                    <div class="select-wrapper">
+                        <select id="moodSelect"></select>
+                    </div>
+
+                    <label class="block text-xs font-bold text-emerald-400 mb-2 mt-4">إضافة الأنفاس (للواقعية المطلقة):</label>
+                    <div class="select-wrapper">
+                        <select id="breathSelect"></select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الإطار الثاني والثالث (العمود الرئيسي) -->
+            <div class="lg:col-span-8 flex flex-col gap-8">
+                
+                <!-- الإطار الثاني: السكريبت -->
+                <div class="panel-card">
+                    <div class="section-title">
+                        <div class="icon-box bg-indigo-500/20 text-indigo-400">📝</div>
+                        نص السكريبت
+                    </div>
+                    <textarea id="textInput" placeholder="اكتبي السكريبت الخاص بك هنا بالدارجة الجزائرية...">يا لبنات، شكون فيكم تعاني من ليطاش في وجهها؟ جبتلكم الحل السحري لي هنيت بيه روحي! سيروم طبيعي مية بالمية، ديريه غير في الليل وتشوفو النتيجة بعينيكم. أزربو دومونديو راهي الكمية محدودة!</textarea>
+                </div>
+
+                <!-- الإطار الثالث: زر الإنتاج والنتائج -->
+                <div class="panel-card">
+                    <div class="section-title">
+                        <div class="icon-box bg-emerald-500/20 text-emerald-400">🎬</div>
+                        الإنتاج والمخرجات
+                    </div>
+                    
+                    <button class="generate-btn" id="generateBtn" onclick="generateSpeech()">
+                        <span id="btnIcon">✨</span>
+                        <span id="btnText">توليد 5 نسخ إعلانية الآن</span>
+                    </button>
+                    
+                    <div id="logText" class="log">جاهز للعمل — اضغطي على الزر لبدء التسجيل</div>
+
+                    <div class="result-container" id="resultContainer">
+                        <h3 class="text-sm font-bold text-slate-300 mb-4 border-b border-white/5 pb-2">النتائج (5 أساليب أداء مختلفة):</h3>
+                        <div id="audioResultsList"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+<script>
+    // الإعدادات - مفتاح فارغ للعمل بسلاسة داخل هذه المنصة
+    const apiKey = ""; 
+
+    // 10 أصوات نسائية احترافية
+    const voices = [
+        { id: 'Kore', name: 'لينا 🎙️ (فويس أوفر احترافي)', instruction: 'Speak with a classic, clear, and highly professional FEMALE voiceover tone. Extremely feminine.' },
+        { id: 'Aoede', name: 'مريم 💄 (رقيق وناعم)', instruction: 'Speak with a very soft, delicate, and gentle FEMALE voice, perfect for high-end beauty commercials.' },
+        { id: 'Leda', name: 'سارة 📱 (عفوي وحيوي)', instruction: 'Speak like a highly energetic and expressive young FEMALE influencer.' },
+        { id: 'Callirrhoe', name: 'ياسمين ☕ (درامي وعميق)', instruction: 'Speak with a warm, rich, slightly deep but undeniably FEMALE storytelling voice.' },
+        { id: 'Laomedeia', name: 'لميس 💎 (فخم وأنيق)', instruction: 'Speak slowly with extreme elegance, grace, and upper-class sophisticated FEMALE tone.' },
+        { id: 'Autonoe', name: 'أسماء 🤱 (أم حنونة)', instruction: 'Speak with a warm, caring, protective, and maternal FEMALE tone.' },
+        { id: 'Despina', name: 'نسرين 🚀 (سريع وحماسي)', instruction: 'Speak with high urgency, fast pace, and extreme enthusiasm. High-pitched excited FEMALE.' },
+        { id: 'Pulcherrima', name: 'خديجة 🎓 (رزين ومثقف)', instruction: 'Speak with a mature, wise, intellectual, and highly trustworthy older FEMALE tone.' },
+        { id: 'Vindemiatrix', name: 'مايا 💃 (تريند وعصري)', instruction: 'Speak with trendy internet slang intonation, highly dramatic and reactive young FEMALE.' },
+        { id: 'Puck', name: 'ريماس 🎧 (همس واسترخاء)', instruction: 'Speak with an ASMR-like, incredibly soothing, and relaxing whispery FEMALE tone.' }
+    ];
+
+    // 15 نبرة تسويقية وعاطفية احترافية
+    const moods = [
+        { id: 'dynamic_marketing', name: 'تسويق ديناميكي (رفع وخفض الصوت) 📈', instruction: 'Speak dynamically for marketing: RAISE your pitch and energy for exciting features, and LOWER your voice to a confident whisper for the secret or solution.' },
+        { id: 'happy', name: 'فرح وسعادة كبيرة 😊', instruction: 'Speak with overwhelming joy, happiness, and a big smile. Very energetic and upbeat.' },
+        { id: 'sad', name: 'حزن وتأثر 🥺', instruction: 'Speak with deep sadness, heartbreak, and a slightly trembling, slow voice.' },
+        { id: 'anxiety', name: 'قلق وتوتر 😰', instruction: 'Speak with anxiety, panic, and nervousness. Breathless and worried tone.' },
+        { id: 'hard_sell', name: 'تسويق حماسي مباشر 🚨', instruction: 'Deliver a highly energetic, punchy, and aggressive sales pitch. Hype up the product immensely.' },
+        { id: 'ugc_bff', name: 'نصيحة عفويّة من صديقة 👯‍♀️', instruction: 'Speak casually and intimately, like a spontaneous TikTok video recommending a secret product to a best friend.' },
+        { id: 'storytelling', name: 'ستوري تيلينغ (قصة) 📖', instruction: 'Speak with a captivating storytelling rhythm, using dramatic pauses and changing intonations.' },
+        { id: 'suspense', name: 'تشويق وغموض 🫣', instruction: 'Speak with suspense and mystery. Lower your voice, build tension, and make the listener curious.' },
+        { id: 'grwm', name: 'ريلاكس وتجهزي معي 💄', instruction: 'Speak in a relaxed, chatty, multi-tasking tone, like getting ready and talking to followers.' },
+        { id: 'frustration', name: 'استياء وانزعاج (لعرض مشكلة) 😤', instruction: 'Start with a frustrated, slightly complaining tone, expressing a relatable problem.' },
+        { id: 'luxury', name: 'فخامة ورقي (عطور/مجوهرات) 👑', instruction: 'Speak with extreme luxury. Slow pace, articulate pronunciation, sounding very expensive and exclusive.' },
+        { id: 'fomo', name: 'استعجال (تخفيضات/FOMO) ⏰', instruction: 'Speak with extreme urgency, panic, and fast pace. Induce FOMO (Fear Of Missing Out).' },
+        { id: 'empathetic', name: 'تعاطف وحل مشكلة 🤝', instruction: 'Start with a highly empathetic and understanding tone about a pain point, then transition to warm reassurance.' },
+        { id: 'sarcastic', name: 'سخرية واستهزاء 🙄', instruction: 'Speak with a highly sarcastic, joking, and mocking tone.' },
+        { id: 'call_to_action', name: 'ختام إعلاني (CTA) 🎯', instruction: 'Speak with a clear, commanding, confident, and highly encouraging Call To Action.' }
+    ];
+
+    // إعدادات الأنفاس البشرية (Breathing Settings)
+    const breaths = [
+        { id: 'light', name: 'أنفاس طبيعية خفيفة 💨 (مستحسن)', instruction: 'HUMAN REALISM: Take subtle, natural breaths and quick inhales between sentences. Sound exactly like a real human speaking naturally.' },
+        { id: 'heavy', name: 'أنفاس واقعية وعميقة 😮‍💨', instruction: 'EXTREME REALISM: Include highly audible human breathing, noticeable inhales before speaking, slight sighs, and natural hesitations. It MUST sound like an unedited raw recording of a real person breathing.' },
+        { id: 'none', name: 'بدون أنفاس (صوت إعلاني صافي) 🎙️', instruction: 'Speak clearly and cleanly. Do not include any audible breathing, inhales, or sighs. Deliver a polished studio sound.' }
+    ];
+
+    // الترتيب المطلوب: العاطفي الأول، العفوي الثاني، ثم البقية
+    const takes = [
+        { id: 1, title: "Take 1: عاطفي ومؤثر ❤️", desc: "نسخة هادئة تلمس المشاعر، ممتازة لبناء الثقة.", style: "Speak with deep emotion, empathy, and a soft, trusting tone. Connect with the listener's heart and sound very genuine." },
+        { id: 2, title: "Take 2: عفوي وتيك توك 📱", desc: "عفوية جداً كأنها تمسك الهاتف وتصور ببساطة.", style: "Make it sound like raw User Generated Content (UGC). Add human imperfections, natural breaths, and sound extremely spontaneous." },
+        { id: 3, title: "Take 3: نظيف واحترافي 🎙️", desc: "نسخة واضحة جداً، ممتازة للإعلانات الرسمية.", style: "Focus on extreme clarity, perfect enunciation, and a clean professional delivery." },
+        { id: 4, title: "Take 4: طاقة وإقناع ⚡", desc: "نسخة بحيوية زائدة لإقناع العميل بالشراء.", style: "Maximize the intensity and persuasive energy. Be very dynamic, punchy, and highly convincing." },
+        { id: 5, title: "Take 5: سريع ومستعجل 🚨", desc: "نسخة سريعة تخلق إحساساً بالاستعجال وعدم تضييع الفرصة.", style: "Speak with high urgency and a slightly faster pace, creating a strong Fear Of Missing Out (FOMO). Sound like time is running out." }
+    ];
+
+    // تعبئة القوائم المنسدلة
+    const voiceSelect = document.getElementById('voiceSelect');
+    voices.forEach((v, index) => {
+        const option = document.createElement('option');
+        option.value = index;
+        option.textContent = v.name;
+        voiceSelect.appendChild(option);
+    });
+
+    const moodSelect = document.getElementById('moodSelect');
+    moods.forEach((m, index) => {
+        const option = document.createElement('option');
+        option.value = index;
+        option.textContent = m.name;
+        moodSelect.appendChild(option);
+    });
+
+    const breathSelect = document.getElementById('breathSelect');
+    breaths.forEach((b, index) => {
+        const option = document.createElement('option');
+        option.value = index;
+        option.textContent = b.name;
+        breathSelect.appendChild(option);
+    });
+
+    function setLog(msg, isError = false) {
+        const logEl = document.getElementById('logText');
+        logEl.textContent = msg;
+        logEl.className = isError ? 'log error' : 'log';
+    }
+
+    function pcmToWav(pcmData, sampleRate) {
+        const buffer = new ArrayBuffer(44 + pcmData.length * 2);
+        const view = new DataView(buffer);
+        const writeString = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+        writeString(0, 'RIFF'); view.setUint32(4, 32 + pcmData.length * 2, true);
+        writeString(8, 'WAVE'); writeString(12, 'fmt '); view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true); view.setUint16(22, 1, true); view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+        writeString(36, 'data'); view.setUint32(40, pcmData.length * 2, true);
+        for (let i = 0; i < pcmData.length; i++) view.setInt16(44 + i * 2, pcmData[i], true);
+        return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    async function fetchAudioVariation(fullPromptText, voiceId) {
+        const payload = {
+            contents: [{ parts: [{ text: fullPromptText }] }],
+            generationConfig: {
+                responseModalities: ["AUDIO"],
+                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voiceId } } }
+            },
+            model: "gemini-2.5-flash-preview-tts" 
+        };
+
+        const fetchWithBackoff = async (url, options, maxRetries = 5) => {
+            const delays = [1000, 2000, 4000, 8000, 16000];
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) return response;
+                    
+                    if (response.status === 400 || response.status === 403) {
+                        throw new Error(`مشكلة في الطلب (الخطأ ${response.status}).`);
+                    }
+                    if (response.status === 404) {
+                        throw new Error("النموذج الصوتي غير متاح.");
+                    }
+                    
+                    if (i === maxRetries - 1) throw new Error(`فشل الاتصال بخوادم جوجل.`);
+                } catch (error) {
+                    if (i === maxRetries - 1) throw error;
+                }
+                await new Promise(resolve => setTimeout(resolve, delays[i]));
+            }
+        };
+
+        const response = await fetchWithBackoff(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+        const audioData = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
+
+        if (audioData) {
+            const binaryString = atob(audioData);
+            const pcmData = new Int16Array(binaryString.length / 2);
+            for (let j = 0; j < pcmData.length; j++) {
+                pcmData[j] = (binaryString.charCodeAt(j * 2) & 0xFF) | (binaryString.charCodeAt(j * 2 + 1) << 8);
+            }
+            const wavBlob = pcmToWav(pcmData, 24000);
+            return URL.createObjectURL(wavBlob);
+        } else {
+            throw new Error("لا توجد بيانات صوتية.");
+        }
+    }
+
+    async function generateSpeech() {
+        const text = document.getElementById('textInput').value.trim();
+        const btn = document.getElementById('generateBtn');
+        const btnText = document.getElementById('btnText');
+        const btnIcon = document.getElementById('btnIcon');
+        const resultContainer = document.getElementById('resultContainer');
+        const audioResultsList = document.getElementById('audioResultsList');
+
+        if (!text) { setLog('الرجاء كتابة نص الإعلان أولاً في الإطار المخصص!', true); return; }
+
+        btn.disabled = true;
+        btnText.textContent = 'جاري تسجيل 5 نسخ إعلانية مختلفة...';
+        btnIcon.textContent = '⏳';
+        resultContainer.style.display = 'block';
+        audioResultsList.innerHTML = '';
+        setLog('يتم الآن توجيه المعلقة الصوتية لتسجيل 5 أساليب مختلفة...');
+
+        const selectedVoiceObj = voices[document.getElementById('voiceSelect').value];
+        const selectedMoodObj = moods[document.getElementById('moodSelect').value];
+        const selectedBreathObj = breaths[document.getElementById('breathSelect').value];
+
+        let successCount = 0;
+
+        for (let i = 0; i < takes.length; i++) {
+            const v = takes[i];
+            
+            const varBox = document.createElement('div');
+            varBox.className = 'variation-box';
+            varBox.id = `var-box-${v.id}`;
+            varBox.innerHTML = `
+                <div class="variation-header">
+                    <div>
+                        <div class="variation-title">
+                            <span class="text-indigo-400">●</span> ${v.title}
+                        </div>
+                        <span class="variation-desc">${v.desc}</span>
+                    </div>
+                    <span class="text-xs text-indigo-300 animate-pulse">⏳ قيد التسجيل...</span>
+                </div>
+            `;
+            audioResultsList.appendChild(varBox);
+
+            // دمج الأنفاس وقواعد النطق
+            const fullPrompt = `CRITICAL SYSTEM INSTRUCTION: YOU ARE A REAL ALGERIAN WOMAN. YOU MUST USE A 100% PURE FEMALE VOICE.
+            
+            LANGUAGE & ACCENT: Authentic ALGERIAN DARIJA ONLY. Use a standard Algerian street accent.
+            
+            CRITICAL PRONUNCIATION RULES (مخارج الحروف الجزائرية):
+            1. NEVER use Modern Standard Arabic (Fusha) intonation. Do not sound like a news anchor.
+            2. NO TASHKEEL: End words abruptly with a Sukoon (stop). Do not pronounce final vowels (Fatha, Kasra, Damma) unless grammatically mandatory in Darija.
+            3. The letter 'ق' (Qaf) is often pronounced as a hard 'G' (ڨ) in Algerian Darija.
+            4. The letters 'ث', 'ذ', 'ظ' should be pronounced locally as 'ت' (T), 'د' (D), and 'ض' (D).
+            5. FRENCH LOANWORDS: Say French words with a real Algerian street accent.
+            
+            Your Voice Profile: ${selectedVoiceObj.instruction} 
+            Your Marketing Mood/Tone: ${selectedMoodObj.instruction} 
+            BREATHING & HUMAN REALISM: ${selectedBreathObj.instruction}
+            VARIATION STYLE FOR THIS SPECIFIC TAKE: ${v.style}
+            
+            Deliver a highly convincing, emotional human FEMALE performance. 
+            Read this script applying the EXACT pronunciation rules and breathing instructions above: "${text}"`;
+
+            try {
+                const audioUrl = await fetchAudioVariation(fullPrompt, selectedVoiceObj.id);
+                
+                varBox.innerHTML = `
+                    <div class="variation-header">
+                        <div>
+                            <div class="variation-title">
+                                <span class="text-emerald-400">✓</span> ${v.title}
+                            </div>
+                            <span class="variation-desc">${v.desc}</span>
+                        </div>
+                        <a href="${audioUrl}" download="DZ_Voiceover_Take${v.id}.wav" class="download-btn">تحميل الصوت</a>
+                    </div>
+                    <audio controls src="${audioUrl}"></audio>
+                `;
+                
+                successCount++;
+            } catch (error) {
+                varBox.innerHTML = `
+                    <div class="variation-header">
+                        <div>
+                            <div class="variation-title text-red-400">
+                                <span>❌</span> ${v.title}
+                            </div>
+                            <span class="variation-desc">${error.message || 'فشل في التوليد. جربي مرة أخرى.'}</span>
+                        </div>
+                    </div>
+                `;
+                console.error("Error generating variation " + v.id + ":", error);
+            }
+        }
+
+        btn.disabled = false;
+        btnText.textContent = 'توليد 5 نسخ إعلانية جديدة';
+        btnIcon.textContent = '✨';
+        
+        if (successCount > 0) {
+            setLog(`تم تجهيز ${successCount} مقاطع صوتية بنجاح!`);
+        } else {
+            setLog('حدث خطأ في التسجيل. قد لا يمتلك المفتاح صلاحية لهذا النموذج.', true);
+        }
+    }
+</script>
+</body>
+</html>
